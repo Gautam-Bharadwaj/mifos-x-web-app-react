@@ -16,6 +16,10 @@ import {
   TableBody,
   TableCell,
 } from '@/components/ui/table'
+import { ShareAccountApi } from '@/fineract-api'
+import { getConfiguration } from '@/lib/fineract-openapi'
+
+const shareApi = new ShareAccountApi(getConfiguration())
 
 interface Dividend {
   id?: number
@@ -39,20 +43,26 @@ const fmtDate = (d: unknown) => {
 }
 
 const SharesAccountDividendesTab = () => {
-  const { accountId } = useParams() // get accountId from URL
+  const { sharesAccountId } = useParams() // get sharesAccountId from URL
   const [loading, setLoading] = useState(true)
   const [dividends, setDividends] = useState<Dividend[]>([])
   const [currencyCode, setCurrencyCode] = useState<string>('')
 
   // fetch dividends for this shares account
   useEffect(() => {
-    if (!accountId) return
+    if (!sharesAccountId) return
     ;(async () => {
       try {
-        const res = await fetch(
-          `/api/v1/accounts/share/${accountId}?template=false`
+        const res = await shareApi.retrieveAccount(
+          Number(sharesAccountId),
+          'share',
+          { params: { template: false } }
         )
-        const data = await res.json()
+        const data = res.data as {
+          dividends?: Dividend[]
+          currency?: { code?: string }
+          currencyCode?: string
+        }
         setDividends(Array.isArray(data?.dividends) ? data.dividends : [])
         setCurrencyCode(data?.currency?.code || data?.currencyCode || '')
       } catch (e) {
@@ -62,7 +72,7 @@ const SharesAccountDividendesTab = () => {
         setLoading(false)
       }
     })()
-  }, [accountId])
+  }, [sharesAccountId])
 
   // helper: format money with currency
   const fmtMoney = (n: unknown) => {

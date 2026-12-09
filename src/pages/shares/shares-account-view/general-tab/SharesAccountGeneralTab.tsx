@@ -16,6 +16,10 @@ import {
   TableBody,
   TableCell,
 } from '@/components/ui/table'
+import { ShareAccountApi } from '@/fineract-api'
+import { getConfiguration } from '@/lib/fineract-openapi'
+
+const shareApi = new ShareAccountApi(getConfiguration())
 
 interface ShareAccount {
   timeline?: Record<string, unknown>
@@ -64,10 +68,12 @@ const SharesAccountGeneralTab = () => {
     if (!sharesAccountId) return
     ;(async () => {
       try {
-        const res = await fetch(
-          `/api/v1/accounts/share/${sharesAccountId}?template=false`
+        const res = await shareApi.retrieveAccount(
+          Number(sharesAccountId),
+          'share',
+          { params: { template: false } }
         )
-        const json = await res.json()
+        const json = res.data as ShareAccount
         setData(json || null)
       } catch (e) {
         console.error('Failed to load shares account', e)

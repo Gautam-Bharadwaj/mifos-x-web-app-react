@@ -16,6 +16,10 @@ import {
   TableBody,
   TableCell,
 } from '@/components/ui/table'
+import { ShareAccountApi } from '@/fineract-api'
+import { getConfiguration } from '@/lib/fineract-openapi'
+
+const shareApi = new ShareAccountApi(getConfiguration())
 
 interface ShareAccount {
   currency?: { code?: string }
@@ -62,20 +66,22 @@ const fmtDate = (d: unknown) => {
 }
 
 const SharesAccountTransactionsTab = () => {
-  const { accountId } = useParams()
+  const { sharesAccountId } = useParams()
   const [loading, setLoading] = useState(true)
   const [acct, setAcct] = useState<ShareAccount | null>(null)
   const [rows, setRows] = useState<ShareTx[]>([])
 
   // fetch share account
   useEffect(() => {
-    if (!accountId) return
+    if (!sharesAccountId) return
     ;(async () => {
       try {
-        const res = await fetch(
-          `/api/v1/accounts/share/${accountId}?template=false`
+        const res = await shareApi.retrieveAccount(
+          Number(sharesAccountId),
+          'share',
+          { params: { template: false } }
         )
-        const json = await res.json()
+        const json = res.data as ShareAccount
         setAcct(json || null)
         const list = Array.isArray(json?.purchasedShares)
           ? json.purchasedShares
@@ -88,7 +94,7 @@ const SharesAccountTransactionsTab = () => {
         setLoading(false)
       }
     })()
-  }, [accountId])
+  }, [sharesAccountId])
 
   // currency formatting
   const currencyCode = acct?.currency?.code ?? 'USD'
