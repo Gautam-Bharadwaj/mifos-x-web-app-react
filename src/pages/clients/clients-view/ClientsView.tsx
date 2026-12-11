@@ -337,8 +337,7 @@ const ClientsView = () => {
                     },
                     {
                       label: t('view.menu.survey'),
-                      path: 'signature',
-                      disabled: true,
+                      path: `clients/${id}/actions/survey`,
                     },
                     {
                       label: t('view.menu.uploadDefaultSavings'),
